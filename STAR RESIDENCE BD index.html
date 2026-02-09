@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Residence BD | Uttara</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        :root {
+            --primary-blue: #0f172a;
+            --primary-red: #e11d48;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-blue);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Menu Button Shake Animation */
+        @keyframes shakeAction {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            50% { transform: translateX(3px); }
+            100% { transform: translateX(0); }
+        }
+
+        .menu-toggle {
+            position: fixed; top: 30px; left: 30px; font-size: 24px;
+            color: white; cursor: pointer; z-index: 1100;
+            background: var(--primary-red); width: 55px; height: 55px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px; opacity: 0; visibility: hidden;
+            transition: 0.5s;
+        }
+        .menu-toggle.show { opacity: 1; visibility: visible; }
+        .menu-toggle:hover { animation: shakeAction 0.3s infinite; background: #fff; color: var(--primary-red); }
+
+        /* Side Navigation */
+        .side-nav {
+            position: fixed; left: 0; top: 0; width: 280px; height: 100vh;
+            background: rgba(7, 11, 20, 0.98); backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; padding: 100px 25px 40px;
+            z-index: 1000; transform: translateX(-100%);
+            transition: 0.5s ease; border-right: 4px solid var(--primary-red);
+        }
+        .side-nav.active { transform: translateX(0); }
+        .side-nav h2 { color: var(--primary-red); font-size: 1.3rem; margin-bottom: 25px; white-space: nowrap; }
+        .side-nav a { color: #fff; text-decoration: none; margin: 8px 0; font-size: 1rem; display: flex; align-items: center; gap: 10px; transition: 0.3s; padding: 10px; border-radius: 8px; }
+        .side-nav a:hover { color: var(--primary-red); transform: translateX(10px); background: rgba(255,255,255,0.05); }
+
+        /* Spotlight Effect Container */
+        .grid-container { 
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; 
+            max-width: 1200px; margin: 0 auto; padding: 20px;
+            transition: 0.5s;
+        }
+
+        .grid-container:has(.card:hover) .card:not(:hover) {
+            filter: blur(10px) brightness(0.4);
+            transform: scale(0.9);
+        }
+
+        .card { 
+            position: relative; background: rgba(255,255,255,0.03); border-radius: 20px; 
+            overflow: hidden; border: 1px solid rgba(255,255,255,0.1); 
+            cursor: pointer; transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex; height: 280px;
+        }
+
+        .card img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; position: absolute; left: 0; top: 0; }
+        
+        .card-info {
+            position: absolute; right: -100%; top: 0; width: 50%; height: 100%;
+            background: rgba(225, 29, 72, 0.95); backdrop-filter: blur(8px);
+            padding: 20px; display: flex; flex-direction: column; justify-content: center;
+            transition: 0.6s ease; opacity: 0; z-index: 2;
+        }
+
+        .card:hover { transform: scale(1.08); z-index: 50; border-color: var(--primary-red); box-shadow: 0 15px 40px rgba(0,0,0,0.8); }
+        .card:hover img { width: 50%; }
+        .card:hover .card-info { right: 0; opacity: 1; }
+
+        .wide { grid-column: 1 / span 2; max-width: 800px; justify-self: center; width: 100%; }
+
+        section { padding: 80px 0; }
+        h2 { text-align: center; margin-bottom: 40px; font-size: 2.5rem; }
+
+        /* Gallery Grid */
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .gallery-grid img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; }
+
+        footer { background: #070b14; padding: 70px 20px; text-align: center; border-top: 3px solid var(--primary-red); }
+
+        /* Hero Text Tilt Style */
+        .hero-title {
+            font-size: 4rem; 
+            color: #ffffff; 
+            font-weight: 800; 
+            text-align: center;
+            font-style: italic; /* Baka style */
+            transform: rotate(-3deg); /* Tilt effect */
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 900px) {
+            .grid-container, .gallery-grid { grid-template-columns: 1fr; }
+            .card:hover img { width: 100%; }
+            .card-info { width: 100%; top: auto; bottom: -100%; right: 0; height: 50%; }
+            .card:hover .card-info { bottom: 0; }
+            .card { height: 250px; }
+            .hero-title { font-size: 2.5rem; transform: rotate(-1deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-toggle" id="menuBtn" onclick="toggleMenu()"><i class="fas fa-building"></i></div>
+
+    <nav class="side-nav" id="sideNav">
+        <h2>STAR RESIDENCE BD</h2>
+        <a href="#home" onclick="toggleMenu()"><i class="fas fa-home"></i> Home</a>
+        <a href="#experience" onclick="toggleMenu()"><i class="fas fa-star"></i> Our Facilities</a>
+        <a href="#rooms" onclick="toggleMenu()"><i class="fas fa-bed"></i> Choose Comfort</a>
+        <a href="#party" onclick="toggleMenu()"><i class="fas fa-glass-cheers"></i> Party Centre</a>
+        <a href="#restaurant" onclick="toggleMenu()"><i class="fas fa-utensils"></i> Restaurant</a>
+        <a href="#hotel-view" onclick="toggleMenu()"><i class="fas fa-images"></i> Hotel View</a>
+        <a href="#contact" onclick="toggleMenu()"><i class="fas fa-envelope"></i> Contact</a>
+        
+        <div style="margin-top: auto; color: #94a3b8; font-size: 0.8rem; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <strong>Find Us:</strong><br>
+            House # 221, Road # 13, Sector # 10, <br>Uttara, Dhaka-1230
+        </div>
+    </nav>
+
+    <section id="home" style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), url('hero_bg.jpg') center/cover;">
+        <h1 data-aos="zoom-in" class="hero-title">STAR RESIDENCE BD</h1>
+        <p data-aos="fade-up" style="font-size: 1.2rem; letter-spacing: 1px; margin-top: 20px;">A New Standard of Living in Uttara</p>
+    </section>
+
+    <section id="experience">
+        <h2 data-aos="fade-up">Our Facilities</h2>
+        <div class="grid-container">
+            <div class="card"><img src="pool.jpg"><div class="card-info"><h3>Free Swimming</h3><p>Temperature controlled premium pool access.</p></div></div>
+            <div class="card"><img src="wifi.jpg"><div class="card-info"><h3>Free WiFi</h3><p>High-speed internet throughout the residence.</p></div></div>
+            <div class="card"><img src="breakfast.jpg"><div class="card-info"><h3>Free Breakfast</h3><p>Delicious morning meals to start your day.</p></div></div>
+            <div class="card"><img src="service.jpg"><div class="card-info"><h3>24/7 Room Service</h3><p>Professional staff at your service anytime.</p></div></div>
+        </div>
+    </section>
+
+    <section id="rooms">
+        <h2 data-aos="fade-up">Choose Comfort</h2>
+        <div class="grid-container">
+            <div class="card"><img src="room_std.jpg"><div class="card-info"><h3>Standard Room</h3><p>AC, Smart TV, and luxury bedding.</p></div></div>
+            <div class="card"><img src="room_std_couple.jpg"><div class="card-info"><h3>Standard Couple</h3><p>Designed for comfort and privacy.</p></div></div>
+            <div class="card"><img src="room_dlx_couple.jpg"><div class="card-info"><h3>Deluxe Couple</h3><p>Premium stay with elegant interiors.</p></div></div>
+            <div class="card"><img src="room_std_family.jpg"><div class="card-info"><h3>Standard Family</h3><p>Large room with two double beds.</p></div></div>
+            <div class="card wide"><img src="room_dlx_family.jpg"><div class="card-info"><h3>Deluxe Family Premium</h3><p>The ultimate luxury experience for families.</p></div></div>
+        </div>
+    </section>
+
+    <section id="party">
+        <h2 data-aos="fade-up">Party Centre</h2>
+        <div class="grid-container">
+            <div class="card wide"><img src="party.jpg"><div class="card-info"><h3>Grand Banquet Hall</h3><p>Host weddings and corporate events in style.</p></div></div>
+        </div>
+    </section>
+
+    <section id="restaurant">
+        <h2 data-aos="fade-up">Restaurant</h2>
+        <div class="grid-container">
+            <div class="card"><img src="rest_int.jpg"><div class="card-info"><h3>Interior Dining</h3><p>Authentic multi-cuisine experience.</p></div></div>
+            <div class="card"><img src="rest_roof.jpg"><div class="card-info"><h3>Rooftop BBQ</h3><p>Skyline views with grilled delicacies.</p></div></div>
+        </div>
+    </section>
+
+    <section id="hotel-view">
+        <h2 data-aos="fade-up">Hotel View</h2>
+        <div class="gallery-grid">
+            <img src="view1.jpg" data-aos="fade-right">
+            <img src="view2.jpg" data-aos="fade-up">
+            <img src="view3.jpg" data-aos="fade-left">
+        </div>
+    </section>
+
+    <footer id="contact">
+        <h2 data-aos="fade-up">Connect With Us</h2>
+        <div style="margin-bottom: 30px;">
+            <a href="mailto:info@starresidencebd.com" style="color:white; font-size: 2rem; margin: 0 15px;"><i class="fas fa-envelope"></i></a>
+            <a href="#" style="color:white; font-size: 2rem; margin: 0 15px;"><i class="fab fa-facebook"></i></a>
+            <a href="#" style="color:white; font-size: 2rem; margin: 0 15px;"><i class="fab fa-whatsapp"></i></a>
+        </div>
+        <p style="color: #94a3b8;">House # 221, Road # 13, Sector # 10, Uttara, Dhaka-1230</p>
+    </footer>
+
+    <script>
+        AOS.init({ duration: 800, once: false });
+        const sideNav = document.getElementById('sideNav');
+        const menuBtn = document.getElementById('menuBtn');
+
+        function toggleMenu() { sideNav.classList.toggle('active'); }
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 150) menuBtn.classList.add('show');
+            else menuBtn.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
